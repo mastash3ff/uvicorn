@@ -54,6 +54,8 @@ class ServerState:
 
 
 class Server:
+    """Manages the lifecycle of a uvicorn server instance."""
+
     def __init__(self, config: Config) -> None:
         self.config = config
         self.server_state = ServerState()
@@ -72,9 +74,11 @@ class Server:
         return self.config.limit_max_requests + random.randint(0, self.config.limit_max_requests_jitter)
 
     def run(self, sockets: list[socket.socket] | None = None) -> None:
+        """Run the server synchronously using the configured event loop."""
         return asyncio_run(self.serve(sockets=sockets), loop_factory=self.config.get_loop_factory())
 
     async def serve(self, sockets: list[socket.socket] | None = None) -> None:
+        """Start the server with signal handling and run until shutdown."""
         with self.capture_signals():
             await self._serve(sockets)
 
@@ -102,6 +106,7 @@ class Server:
             logger.info(message, process_id, extra={"color_message": color_message})
 
     async def startup(self, sockets: list[socket.socket] | None = None) -> None:
+        """Bind sockets, start the lifespan, and begin accepting connections."""
         await self.lifespan.startup()
         if self.lifespan.should_exit:
             self.should_exit = True
@@ -230,6 +235,7 @@ class Server:
             )
 
     async def main_loop(self) -> None:
+        """Poll until the server is signaled to shut down."""
         counter = 0
         should_exit = await self.on_tick(counter)
         while not should_exit:
@@ -239,6 +245,7 @@ class Server:
             should_exit = await self.on_tick(counter)
 
     async def on_tick(self, counter: int) -> bool:
+        """Update default headers, invoke callbacks, and check exit conditions."""
         # Update the default headers, once per second.
         if counter % 10 == 0:
             current_time = time.time()
@@ -269,6 +276,7 @@ class Server:
         return False
 
     async def shutdown(self, sockets: list[socket.socket] | None = None) -> None:
+        """Stop accepting connections and gracefully shut down the server."""
         logger.info("Shutting down")
 
         # Stop accepting new connections.
@@ -339,6 +347,7 @@ class Server:
             signal.raise_signal(captured_signal)
 
     def handle_exit(self, sig: int, frame: FrameType | None) -> None:
+        """Handle an OS signal by flagging the server for shutdown."""
         self._captured_signals.append(sig)
         if self.should_exit and sig == signal.SIGINT:
             self.force_exit = True  # pragma: full coverage

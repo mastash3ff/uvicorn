@@ -535,6 +535,7 @@ def run(
     factory: bool = False,
     h11_max_incomplete_event_size: int | None = None,
 ) -> None:
+    """Run a uvicorn server with the given ASGI application."""
     if app_dir is not None:
         sys.path.insert(0, app_dir)
 

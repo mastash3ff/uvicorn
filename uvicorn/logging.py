@@ -66,11 +66,15 @@ class ColourizedFormatter(logging.Formatter):
 
 
 class DefaultFormatter(ColourizedFormatter):
+    """Log formatter that colorizes output when stderr is a TTY."""
+
     def should_use_colors(self) -> bool:
         return sys.stderr.isatty()  # pragma: no cover
 
 
 class AccessFormatter(ColourizedFormatter):
+    """Log formatter for HTTP access logs with colorized status codes."""
+
     status_code_colours = {
         1: lambda code: click.style(str(code), fg="bright_white"),
         2: lambda code: click.style(str(code), fg="green"),

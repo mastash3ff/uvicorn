@@ -3,10 +3,11 @@ from typing import Any
 
 
 class ImportFromStringError(Exception):
-    pass
+    """Raised when a dotted import string cannot be resolved."""
 
 
 def import_from_string(import_str: Any) -> Any:
+    """Import an object from a ``module:attribute`` string."""
     if not isinstance(import_str, str):
         return import_str
 

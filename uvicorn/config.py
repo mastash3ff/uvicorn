@@ -111,6 +111,7 @@ def create_ssl_context(
     ca_certs: str | os.PathLike[str] | None,
     ciphers: str | None,
 ) -> ssl.SSLContext:
+    """Create and configure an SSL context from the given parameters."""
     ctx = ssl.SSLContext(ssl_version)
     get_password = (lambda: password) if password else None
     ctx.load_cert_chain(certfile, keyfile, get_password)
@@ -176,6 +177,8 @@ def _normalize_dirs(dirs: list[str] | str | None) -> list[str]:
 
 
 class Config:
+    """Stores all configuration used by uvicorn to run an ASGI application."""
+
     def __init__(
         self,
         app: ASGIApplication | Callable[..., Any] | str,
@@ -362,6 +365,7 @@ class Config:
         return bool(self.reload or self.workers > 1)
 
     def configure_logging(self) -> None:
+        """Set up logging based on the provided log configuration."""
         logging.addLevelName(TRACE_LOG_LEVEL, "TRACE")
 
         if self.log_config is not None:
@@ -400,6 +404,7 @@ class Config:
             logging.getLogger("uvicorn.access").propagate = False
 
     def load(self) -> None:
+        """Resolve configuration, import the ASGI application, and apply middleware."""
         assert not self.loaded
 
         if self.is_ssl:
@@ -486,6 +491,7 @@ class Config:
         )
 
     def get_loop_factory(self) -> Callable[[], asyncio.AbstractEventLoop] | None:
+        """Return a callable that creates the configured event loop."""
         if self.loop in LOOP_FACTORIES:
             loop_factory: Callable[..., Any] | None = import_from_string(LOOP_FACTORIES[self.loop])
         else:
@@ -499,6 +505,7 @@ class Config:
         return loop_factory(use_subprocess=self.use_subprocess)
 
     def bind_socket(self) -> socket.socket:
+        """Create and bind a socket, then log the listening address."""
         logger_args: list[str | int]
         if self.uds:  # pragma: py-win32
             path = self.uds
